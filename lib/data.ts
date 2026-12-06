@@ -72,6 +72,72 @@ export const subscribeBenefits = [
 
 export const newsletterIssues: NewsletterIssue[] = [
   {
+    id: 13,
+    issueNumber: 47,
+    slug: "nextjs-neon-production-checklist",
+    title: "Next.js on Vercel + Neon Postgres: A Production Checklist That Actually Holds",
+    excerpt:
+      "From pooled DATABASE_URL to Prisma adapters, env hygiene, cold starts, and sitemap/canonical mistakes that quietly kill SEO — a field checklist for Next.js apps on Neon.",
+    preview:
+      "Your app works in preview. Production fails on idle DB connections, localhost canonicals, and missing env vars. Here is the checklist we use before every launch.",
+    content:
+      "A practical production checklist for Next.js 15 on Vercel with Neon Postgres: connection pooling, Prisma serverless adapter, SEO canonicals, health checks, and deploy verification.",
+    image:
+      "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&q=80",
+    topic: "APIs",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 6, 2026",
+    readTime: "11 min read",
+    tags: ["Next.js", "Neon", "Vercel", "Postgres", "Production"],
+    featured: true,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Next.js + Neon Production Checklist for Vercel Apps",
+    metaDescription:
+      "Ship a stable Next.js + Neon Postgres app on Vercel: pooled URLs, Prisma adapter, env checklist, SEO canonicals, cold starts, and post-deploy verification.",
+    metaKeywords: [
+      "Next.js Neon Postgres",
+      "Vercel production checklist",
+      "Prisma Neon adapter",
+      "DATABASE_URL pooled",
+      "Next.js SEO canonical",
+    ],
+  },
+  {
+    id: 12,
+    issueNumber: 46,
+    slug: "laravel-api-n-plus-one-debugging",
+    title: "Stop Guessing: How to Find and Fix Laravel API N+1 Queries in One Afternoon",
+    excerpt:
+      "Slow JSON endpoints are often eager-loading problems in disguise. Learn a repeatable workflow with Laravel Debugbar/Telescope, eager loads, and API resource shaping.",
+    preview:
+      "If every list endpoint feels fine with 10 rows and dies at 500, you probably have an N+1 — here is how to prove it and fix it without a rewrite.",
+    content:
+      "A practical debugging workflow for Laravel API N+1 queries: detect with query logs, fix with eager loading, shape API Resources, and verify under realistic payloads.",
+    image:
+      "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=1200&q=80",
+    topic: "Laravel",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 4, 2026",
+    readTime: "10 min read",
+    tags: ["Laravel", "Performance", "API", "Eloquent", "Debugging"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Fix Laravel API N+1 Queries: Detection and Eager Loading Guide",
+    metaDescription:
+      "Find Laravel N+1 queries in APIs with Telescope/query logs, fix them with eager loading and API Resources, and verify performance with realistic data sizes.",
+    metaKeywords: [
+      "Laravel N+1",
+      "Eloquent eager loading",
+      "Laravel API performance",
+      "Laravel Telescope queries",
+      "fix slow Laravel API",
+    ],
+  },
+  {
     id: 11,
     issueNumber: 45,
     slug: "php-november-2026-security-hack",
@@ -90,7 +156,7 @@ export const newsletterIssues: NewsletterIssue[] = [
     date: "Nov 25, 2026",
     readTime: "10 min read",
     tags: ["PHP", "Security", "CVE", "Laravel", "DevOps"],
-    featured: true,
+    featured: false,
     free: true,
     commentCount: 0,
     metaTitle: "PHP November 2026 Security Hack: Patch CVE-2026-129289 RCE Now",
@@ -428,7 +494,7 @@ export const socialLinks = [
 export const footerLinks = {
   newsletter: [
     { label: "Archive", href: "/archive" },
-    { label: "Latest Issue", href: "/archive/multi-vendor-marketplace-playbook" },
+    { label: "Latest Issue", href: "/archive/nextjs-neon-production-checklist" },
     { label: "Subscribe", href: "/#subscribe" },
     { label: "About", href: "/about" },
   ],
@@ -442,6 +508,7 @@ export const footerLinks = {
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Disclaimer", href: "/disclaimer" },
     { label: "Terms & Conditions", href: "/terms-and-conditions" },
+    { label: "Editorial Policy", href: "/editorial-policy" },
     { label: "Contact", href: "/contact" },
   ],
 };

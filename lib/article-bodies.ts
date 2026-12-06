@@ -3,6 +3,108 @@
  * Keeps public pages AdSense-ready even if admin content is short.
  */
 export const articleBodies: Record<string, string> = {
+  "nextjs-neon-production-checklist": `
+<h2>Who this checklist is for</h2>
+<p>You have a Next.js App Router project on Vercel and Postgres on Neon. Locally everything feels fine. After deploy you see intermittent “Can’t reach database”, empty archive pages, or Google ignoring your URLs because canonical tags point at localhost. This checklist is the pre-flight we run before calling a release “done.”</p>
+
+<h2>1. Environment variables (production + preview)</h2>
+<ul>
+<li><code>DATABASE_URL</code> — Neon <strong>pooled</strong> connection string with sensible timeouts (for example <code>connect_timeout=15</code>).</li>
+<li><code>DIRECT_URL</code> — direct (non-pooled) URL for Prisma migrations.</li>
+<li><code>NEXT_PUBLIC_SITE_URL</code> — exactly <code>https://www.pixelnoryx.com</code> (or your real public origin). Never leave this as localhost in production.</li>
+<li><code>ADMIN_SESSION_SECRET</code> — long random secret for admin cookies if you run an in-app CMS.</li>
+</ul>
+<p>Set the same keys for Preview if preview deployments hit a branch database. Missing preview env is how “it works on prod, fails on PR” bugs appear.</p>
+
+<h2>2. Prisma + Neon serverless</h2>
+<p>On Vercel, classic TCP drivers struggle with idle Neon computes. Prefer the Neon serverless driver with Prisma’s Neon adapter and a WebSocket constructor in Node. Generate the client in CI (<code>prisma generate</code>) even when migrate runs elsewhere.</p>
+<p>Smoke-test after deploy: hit a tiny route that runs <code>SELECT 1</code> or lists one published post. Cold starts should wake the compute within a few seconds, not hang until the platform times out.</p>
+
+<h2>3. Data that the public site actually reads</h2>
+<p>If you removed an old Laravel API, do not leave the frontend calling a dead host. Either:</p>
+<ul>
+<li>Serve posts from Postgres through Next.js route handlers, or</li>
+<li>Keep a local content fallback that merges into the UI when the API is empty.</li>
+</ul>
+<p>Empty archive filters after a failed fetch look like “no content” to AdSense reviewers and to users — treat empty API responses as a bug, not a valid empty state, when you know articles exist.</p>
+
+<h2>4. SEO: canonicals, sitemap, robots</h2>
+<ul>
+<li>Canonical and Open Graph URLs must use the public HTTPS origin — never <code>http://localhost:3000</code>.</li>
+<li>Prefer a dynamic <code>app/sitemap.ts</code> that lists home, about, contact, legal, and every published slug.</li>
+<li><code>robots.txt</code> should allow public content and point at that sitemap. Disallow only private areas (<code>/admin</code>, auth pages).</li>
+</ul>
+<p>Submit the sitemap in Google Search Console after fixing canonicals; request indexing on the homepage and a few cornerstone articles.</p>
+
+<h2>5. Content quality for ads and search</h2>
+<p>Ad networks reject “low-value” sites that are shells with thin legal pages and short spun posts. Before you apply or re-apply:</p>
+<ul>
+<li>Ship unique long-form guides (roughly 800+ useful words, not filler).</li>
+<li>Keep About, Contact, Privacy, Terms, and Disclaimer as real pages — not one-liners.</li>
+<li>Show ongoing curation: new posts, dates, and editorial standards.</li>
+</ul>
+
+<h2>6. Post-deploy verification (15 minutes)</h2>
+<ol>
+<li>Open homepage, one article, archive topic filter, about, contact, privacy.</li>
+<li>View source: confirm canonical hosts match production.</li>
+<li>Call your posts API or DB-backed path; confirm JSON is not empty.</li>
+<li>Check Vercel runtime logs for Prisma/Neon errors on first request after idle.</li>
+<li>Confirm <code>ads.txt</code> and AdSense script publisher IDs match if you monetize.</li>
+</ol>
+
+<h2>Common failure patterns</h2>
+<ul>
+<li><strong>Localhost canonicals</strong> — SEO fallback used when the SEO API died.</li>
+<li><strong>Pooled URL used for migrate</strong> — migrations hang or fail; keep <code>DIRECT_URL</code>.</li>
+<li><strong>Client fetch overwrites SSR posts with []</strong> — dead upstream API clears the UI.</li>
+<li><strong>Only homepage has content</strong> — other routes depend on client calls that fail silently.</li>
+</ul>
+
+<p><strong>Bottom line:</strong> treat Neon connectivity, public content paths, and SEO URLs as launch blockers — not polish. A stable checklist beats another feature sprint when reviewers and crawlers judge the site.</p>
+`,
+
+  "laravel-api-n-plus-one-debugging": `
+<h2>The smell</h2>
+<p>A Laravel JSON list endpoint returns quickly with 20 rows and crawls with 2,000. CPU is fine. Redis is fine. The database graph shows a forest of identical <code>select * from ... where id = ?</code> queries. That is classic <strong>N+1</strong>: one query for the parent collection, then one query per related model.</p>
+
+<h2>Prove it in 20 minutes</h2>
+<ol>
+<li>Reproduce with a realistic seed (hundreds of parents, each with relations you serialize).</li>
+<li>Enable query logging locally (<code>DB::listen</code>), Laravel Debugbar, or Telescope’s Queries tab.</li>
+<li>Hit the endpoint once; count queries. If query count scales with row count, you have N+1.</li>
+<li>Note which relation access in your Resource/transformer triggers the extras (<code>$user->roles</code>, <code>$order->items</code>, nested authors, etc.).</li>
+</ol>
+
+<h2>Fix with eager loading</h2>
+<p>Load what the response needs up front:</p>
+<pre><code>$orders = Order::query()
+  ->with(['customer:id,name,email', 'items.product:id,name,sku'])
+  ->latest()
+  ->paginate(50);
+</code></pre>
+<p>Select only columns you return. Over-selecting wide rows can hide the win. For nested resources, eager-load the full path the Resource touches — partial eager loads still N+1 on the missing segment.</p>
+
+<h2>Shape the API Resource deliberately</h2>
+<p>API Resources that casually reach into unloaded relations reintroduce N+1 after you thought you fixed it. Keep Resources dumb: only print attributes already present on the model. If a field is expensive, either eager-load it or omit it from list endpoints and expose it on a detail route.</p>
+
+<h2>Avoid “fix it with cache” as the first move</h2>
+<p>Caching a slow N+1 endpoint reduces load but freezes incorrect query patterns into your architecture. Fix the query plan first; then cache list payloads if the business allows short TTLs.</p>
+
+<h2>Verification checklist</h2>
+<ul>
+<li>Query count stays flat when you increase page size.</li>
+<li>EXPLAIN on the main query uses expected indexes (foreign keys, filter columns).</li>
+<li>List and detail endpoints declare different <code>with()</code> sets on purpose.</li>
+<li>Automated test or CI probe fails if query count exceeds a budget in a feature test.</li>
+</ul>
+
+<h2>When it is not N+1</h2>
+<p>Missing indexes, huge JSON columns, synchronous remote HTTP inside a loop, and unbounded <code>whereIn</code> lists can look similar in “slow API” reports. Always read the query log before rewriting your domain layer.</p>
+
+<p><strong>Bottom line:</strong> measure query count under realistic data, eager-load exactly what Resources touch, and keep list payloads lean. That afternoon of discipline usually beats a week of speculative “optimization.”</p>
+`,
+
   "php-november-2026-security-hack": `
 <h2>What happened</h2>
 <p>On <strong>19 November 2026</strong>, the PHP project shipped emergency security releases: <code>8.5.13</code>, <code>8.4.28</code>, <code>8.3.37</code>, and <code>8.2.36</code>. The batch fixes <strong>seven critical</strong> issues (several rated <strong>CVSS 9.2</strong>) plus multiple high-severity bugs. Several paths can end in <strong>remote code execution</strong>.</p>
@@ -507,6 +609,23 @@ Route::middleware('auth:sanctum')->group(function () {
 
 <h2>Post-launch week one</h2>
 <p>Daily check: activation rate, payment failures, top support question. Ship one onboarding improvement every 48 hours. That cadence beats a month of silent “brand building.”</p>
+
+<h2>Risks to schedule explicitly</h2>
+<ul>
+<li>Tax/VAT settings wrong on day one — fix before the first invoice.</li>
+<li>Password reset and magic-link flows untested on mobile mail apps.</li>
+<li>Plan limit enforcement only in the UI — enforce on the API too.</li>
+<li>Founder inbox as the only support channel with no templates.</li>
+</ul>
+<p>Block half a day in week three for “boring reliability” work. Soft launches fail more often on ops than on missing features.</p>
+
+<h2>Template: weekly launch standup (solo)</h2>
+<ol>
+<li>What blocked activation this week?</li>
+<li>What payment or email failure appeared?</li>
+<li>What single onboarding change ships next?</li>
+</ol>
+<p>Write answers in a doc. Future you will thank present you when growth experiments start.</p>
 `,
 
   "indie-hacker-revenue-stack": `
@@ -545,6 +664,18 @@ Route::middleware('auth:sanctum')->group(function () {
 
 <h2>Ethics and longevity</h2>
 <p>Do not fake testimonials. Do not scrape content. Do not promise income miracles. The indie stack works when the teaching is real and the product removes hours of work for buyers.</p>
+
+<h2>Content cadence that compounds</h2>
+<p>Two solid tutorials a month beat daily empty posts. Each piece should answer one search intent and leave a natural bridge to your product or newsletter. Republish updated editions when tools change — freshness signals matter for readers and for ad review quality.</p>
+
+<h2>Simple scoreboard</h2>
+<ul>
+<li>Subscribers gained this month</li>
+<li>Product conversion rate from email</li>
+<li>Refund rate and top complaint</li>
+<li>Hours spent supporting vs building</li>
+</ul>
+<p>If support hours dominate, productize the FAQ. If conversion is near zero, fix the offer before buying more traffic.</p>
 `,
 
   "tailwind-at-scale": `
@@ -585,6 +716,10 @@ Route::middleware('auth:sanctum')->group(function () {
 <li>Delete unused theme keys quarterly.</li>
 </ol>
 <p>Tailwind at scale is mostly restraint — and a Button component you trust.</p>
+
+<h2>Performance notes</h2>
+<p>Purge unused classes in production builds. Avoid shipping entire icon fonts when a few SVG icons suffice. Prefer shared layout primitives so pages do not each invent a new max-width container.</p>
+<p>Design reviews should catch “one-off marketing CSS” early — that is usually where the 400-line config begins.</p>
 `,
 };
 
@@ -596,11 +731,12 @@ export function enrichPostContent<T extends { slug: string; content: string; rea
   if (!body) return post;
 
   const plain = post.content.replace(/<[^>]+>/g, "").trim();
-  if (plain.length >= 600) return post;
+  // Keep substantial CMS edits; otherwise always prefer curated local bodies.
+  if (plain.length >= 2500) return post;
 
   return {
     ...post,
     content: body,
-    readTime: "9 min read",
+    readTime: post.readTime || "9 min read",
   };
 }
