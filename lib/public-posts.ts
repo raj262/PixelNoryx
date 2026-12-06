@@ -2,7 +2,7 @@ import { enrichPostContent } from "@/lib/article-bodies";
 import { newsletterIssues } from "@/lib/data";
 import { parseTags } from "@/lib/admin-posts";
 import { normalizeMediaUrl } from "@/lib/media";
-import type { NewsletterIssue } from "@/lib/types";
+import type { NewsletterIssue, NewsletterTopic } from "@/lib/types";
 
 function formatDate(value: Date | string | null | undefined): string {
   if (!value) return "";
@@ -31,14 +31,14 @@ async function neonPublishedPosts(): Promise<NewsletterIssue[]> {
     return rows.map((row) =>
       enrichPostContent({
         id: Number.parseInt(String(row.id).replace(/\D/g, "").slice(-6), 10) || 0,
-        issueNumber: row.issueNumber ?? undefined,
+        issueNumber: row.issueNumber ?? 0,
         slug: row.slug,
         title: row.title,
         excerpt: row.excerpt,
         preview: row.preview,
         content: row.content,
         image: normalizeMediaUrl(row.image),
-        topic: row.topic,
+        topic: (row.topic || "Frontend") as NewsletterTopic,
         author: row.author?.name ?? "PixelNoryx",
         authorRole: "Editor",
         date: formatDate(row.publishedAt ?? row.createdAt),
@@ -53,7 +53,7 @@ async function neonPublishedPosts(): Promise<NewsletterIssue[]> {
         metaKeywords: row.metaKeywords
           ? row.metaKeywords.split(",").map((k) => k.trim()).filter(Boolean)
           : undefined,
-      })
+      } satisfies NewsletterIssue)
     );
   } catch {
     return [];
