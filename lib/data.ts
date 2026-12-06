@@ -72,6 +72,39 @@ export const subscribeBenefits = [
 
 export const newsletterIssues: NewsletterIssue[] = [
   {
+    id: 14,
+    issueNumber: 48,
+    slug: "laravel-rust-beta-what-php-devs-should-know",
+    title: "Laravel Rust Just Dropped in Beta — What PHP Developers Should Actually Do",
+    excerpt:
+      "Taylor’s team shipped Laravel conventions on Rust (Axum/Tokio): routing, ORM, queues, Inertia. Huge benchmarks, longer builds. Here is a calm take on when to try it — and when to stay on PHP.",
+    preview:
+      "18× throughput demos are exciting. Your production Laravel app still needs patches, tests, and customers. Here is how to evaluate Laravel Rust without FOMO.",
+    content:
+      "A practical guide to Laravel Rust beta for PHP developers: what shipped, performance claims, Inertia/React fit, risks, and a decision checklist for side projects vs production.",
+    image:
+      "https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=1200&q=80",
+    topic: "Laravel",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 6, 2026",
+    readTime: "9 min read",
+    tags: ["Laravel", "Rust", "Performance", "Inertia", "Backend"],
+    featured: true,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Laravel Rust Beta Explained for PHP Developers (Dec 2026)",
+    metaDescription:
+      "Laravel Rust beta overview for PHP teams: conventions on Axum/Tokio, benchmark claims, Inertia support, cold build trade-offs, and when to experiment vs stay on Laravel PHP.",
+    metaKeywords: [
+      "Laravel Rust",
+      "Laravel Rust beta",
+      "Laravel PHP vs Rust",
+      "Axum Tokio Laravel",
+      "Inertia React Laravel Rust",
+    ],
+  },
+  {
     id: 13,
     issueNumber: 47,
     slug: "nextjs-neon-production-checklist",
@@ -90,7 +123,7 @@ export const newsletterIssues: NewsletterIssue[] = [
     date: "Dec 6, 2026",
     readTime: "11 min read",
     tags: ["Next.js", "Neon", "Vercel", "Postgres", "Production"],
-    featured: true,
+    featured: false,
     free: true,
     commentCount: 0,
     metaTitle: "Next.js + Neon Production Checklist for Vercel Apps",
@@ -494,7 +527,7 @@ export const socialLinks = [
 export const footerLinks = {
   newsletter: [
     { label: "Archive", href: "/archive" },
-    { label: "Latest Issue", href: "/archive/nextjs-neon-production-checklist" },
+    { label: "Latest Issue", href: "/archive/laravel-rust-beta-what-php-devs-should-know" },
     { label: "Subscribe", href: "/#subscribe" },
     { label: "About", href: "/about" },
   ],

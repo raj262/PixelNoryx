@@ -3,6 +3,64 @@
  * Keeps public pages AdSense-ready even if admin content is short.
  */
 export const articleBodies: Record<string, string> = {
+  "laravel-rust-beta-what-php-devs-should-know": `
+<h2>What shipped</h2>
+<p>In early December 2026, Laravel announced the first <strong>beta of Laravel Rust</strong> — Laravel’s conventions reimagined on Rust (built on <strong>Axum</strong> and <strong>Tokio</strong>). The pitch is familiar productivity: routing, middleware, validation, sessions, auth, an ORM/query builder, migrations, queues, mail/notifications, testing helpers, and <strong>Inertia</strong> for React, Vue, and Svelte — compiling down to a single binary.</p>
+<p>Laravel Cloud also expanded so more frameworks (including Next.js-style stacks) can deploy there. For PHP teams, the headline is still Laravel Rust itself.</p>
+
+<h2>Why the benchmarks look wild</h2>
+<p>Laravel’s Cloud benchmarks claim roughly <strong>18×</strong> requests-per-second versus Laravel PHP on the same instance size for a comparable app, with much lower CPU at steady load and faster wake from scale-to-zero. That is the kind of number that lights up Twitter.</p>
+<p>Read those numbers as <em>directionally important</em>, not as a promise for your specific codebase. Benchmarks use controlled apps. Your app has N+1 leftovers, heavy Blade/Inertia payloads, and third-party HTTP calls. Rust will not magically fix a chatty domain model.</p>
+<p>There is also a real trade-off: <strong>cold builds are slower</strong> (Rust’s compile-time checks). Cloud median cold builds were reported in the multi-minute range versus much faster PHP deploys. Agent-driven iteration and CI minutes get more expensive until caches warm.</p>
+
+<h2>What stays the same (on purpose)</h2>
+<ul>
+<li>Convention-over-configuration mental model</li>
+<li>First-class queues, scheduler, auth, and storage-style features</li>
+<li>Inertia path if your UI already lives in React/Vue/Svelte</li>
+<li>Testing culture with fakes and database refresh patterns</li>
+</ul>
+<p>Laravel Rust is not “rewrite everything in unsafe systems code.” It is Laravel’s product philosophy aimed at teams who want memory safety and throughput without abandoning the framework habits they already know.</p>
+
+<h2>What changes for PHP developers</h2>
+<ul>
+<li><strong>Types are not optional.</strong> The borrow checker and Rust types catch classes of bugs earlier — and force you to be explicit where PHP was forgiving.</li>
+<li><strong>Ecosystem maturity.</strong> Beta means rough edges: package coverage, hosting ergonomics, and Stack Overflow density will lag PHP for a while.</li>
+<li><strong>Hiring and team skills.</strong> Your PHP seniors are not automatically Rust seniors overnight. Budget learning time.</li>
+<li><strong>Interop.</strong> Existing Composer packages do not port. Plan greenfield services or carefully scoped modules first.</li>
+</ul>
+
+<h2>A sane evaluation plan (this month)</h2>
+<ol>
+<li><strong>Do not migrate production this week.</strong> Beta + customer traffic is a bad combo unless you enjoy incident theater.</li>
+<li><strong>Spin a side service</strong> — a read-heavy API, webhook consumer, or internal admin that talks to the same Postgres.</li>
+<li><strong>Keep Inertia/React</strong> if that is your strength; validate the frontend loop early.</li>
+<li><strong>Measure your own</strong> p95 latency, memory, and deploy time on a realistic payload — not only marketing RPS.</li>
+<li><strong>Write down exit criteria</strong> — what would make you continue vs shelve until stable GA.</li>
+</ol>
+
+<h2>When staying on Laravel PHP is the right call</h2>
+<ul>
+<li>You are still fighting basic reliability: queues, auth, backups, PHP security patches.</li>
+<li>Your bottleneck is product discovery, not CPU on a mid-size VPS.</li>
+<li>The team cannot afford a parallel language learning tax this quarter.</li>
+<li>You depend on niche PHP packages with no Rust equivalent.</li>
+</ul>
+<p>Shipping features customers pay for on PHP beats a heroic rewrite that stalls the roadmap.</p>
+
+<h2>When a Rust experiment makes sense</h2>
+<ul>
+<li>You already feel infrastructure cost or latency ceilings on hot endpoints.</li>
+<li>You can isolate a service with clear boundaries and load tests.</li>
+<li>Someone on the team enjoys systems programming and will own the beta bugs.</li>
+<li>You want early muscle memory before GA, without betting the whole monolith.</li>
+</ul>
+
+<h2>Bottom line for PixelNoryx readers</h2>
+<p>Laravel Rust is a big signal: the Laravel org is serious about high-performance, AI-friendly full-stack conventions beyond PHP. Treat the beta as a <strong>lab</strong>, not a mandate. Keep patching Laravel PHP, keep shipping, and run one deliberate experiment if the performance story matches a real constraint in your product.</p>
+<p>When stable lands, revisit with the same checklist — benchmarks, build time, team skills, and package gaps — not FOMO.</p>
+`,
+
   "nextjs-neon-production-checklist": `
 <h2>Who this checklist is for</h2>
 <p>You have a Next.js App Router project on Vercel and Postgres on Neon. Locally everything feels fine. After deploy you see intermittent “Can’t reach database”, empty archive pages, or Google ignoring your URLs because canonical tags point at localhost. This checklist is the pre-flight we run before calling a release “done.”</p>
