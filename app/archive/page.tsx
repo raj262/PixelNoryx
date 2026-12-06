@@ -5,6 +5,7 @@ import Sidebar from "@/components/magazine/Sidebar";
 import { newsletterIssues, newsletterTopics } from "@/lib/data";
 import { enrichPostContent } from "@/lib/article-bodies";
 import { fetchSeo } from "@/lib/api";
+import { applyPublishSchedule } from "@/lib/publish-schedule";
 import { buildSiteMetadata, getPublicSiteUrl } from "@/lib/seo";
 import { topicHref } from "@/lib/topics";
 
@@ -22,7 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ArchivePage() {
-  const posts = newsletterIssues.map((p) => enrichPostContent({ ...p }));
+  const posts = applyPublishSchedule(
+    newsletterIssues.map((p) => enrichPostContent({ ...p }))
+  );
   const siteUrl = getPublicSiteUrl();
 
   const jsonLd = {

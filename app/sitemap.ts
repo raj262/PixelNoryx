@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { newsletterIssues, newsletterTopics } from "@/lib/data";
+import { applyPublishSchedule } from "@/lib/publish-schedule";
 import { topicHref } from "@/lib/topics";
 
 const SITE_URL = (
@@ -74,12 +75,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  const slugs = new Set(newsletterIssues.map((p) => p.slug));
+  const liveLocal = applyPublishSchedule(newsletterIssues);
+  const slugs = new Set(liveLocal.map((p) => p.slug));
 
   try {
     const { prisma } = await import("@/lib/db");
     const dbPosts = await prisma.post.findMany({
-      where: { status: "PUBLISHED" },
+      where: {
+        status: "PUBLISHED",
+        OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+      },
       select: { slug: true, updatedAt: true, publishedAt: true },
     });
     for (const post of dbPosts) {
@@ -90,7 +95,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const articlePages: MetadataRoute.Sitemap = [...slugs].map((slug) => {
-    const local = newsletterIssues.find((p) => p.slug === slug);
+    const local = liveLocal.find((p) => p.slug === slug);
     return {
       url: `${SITE_URL}/archive/${slug}`,
       lastModified: now,

@@ -2,6 +2,7 @@ import { enrichPostContent } from "@/lib/article-bodies";
 import { newsletterIssues } from "@/lib/data";
 import { parseTags } from "@/lib/admin-posts";
 import { normalizeMediaUrl } from "@/lib/media";
+import { applyPublishSchedule } from "@/lib/publish-schedule";
 import type { NewsletterIssue, NewsletterTopic } from "@/lib/types";
 
 function formatDate(value: Date | string | null | undefined): string {
@@ -23,10 +24,14 @@ async function neonPublishedPosts(): Promise<NewsletterIssue[]> {
   try {
     const { prisma } = await import("@/lib/db");
     const rows = await prisma.post.findMany({
-      where: { status: "PUBLISHED" },
+      where: {
+        status: "PUBLISHED",
+        OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }],
+      },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
       include: { author: { select: { name: true } } },
     });
+
 
     return rows.map((row) =>
       enrichPostContent({
@@ -79,9 +84,7 @@ export async function getPublishedPosts(topic?: string): Promise<NewsletterIssue
     }
   }
 
-  let posts = Array.from(bySlug.values()).sort(
-    (a, b) => (b.issueNumber ?? 0) - (a.issueNumber ?? 0)
-  );
+  let posts = applyPublishSchedule(Array.from(bySlug.values()));
 
   if (topic?.trim()) {
     const t = topic.trim().toLowerCase();

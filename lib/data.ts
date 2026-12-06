@@ -1,4 +1,5 @@
 import type { NewsletterIssue, NewsletterTopic } from "./types";
+import { applyPublishSchedule, isPostLive } from "./publish-schedule";
 
 export const siteConfig = {
   name: "PixelNoryx",
@@ -79,6 +80,237 @@ export const subscribeBenefits = [
 
 export const newsletterIssues: NewsletterIssue[] = [
   {
+    id: 21,
+    issueNumber: 55,
+    slug: "build-in-public-without-burnout",
+    title: "Build in Public Without Burning Out: A Sustainable Cadence for Solo Founders",
+    excerpt:
+      "Sharing progress grows an audience — until it becomes a second full-time job. A weekly cadence, metrics that matter, and boundaries that keep you shipping.",
+    preview:
+      "If every day needs a thread to feel “legit,” you are optimizing for applause, not a product. Here is a calmer public-building system.",
+    content:
+      "A sustainable build-in-public system for indie founders: weekly updates, proof metrics, what to share, what to keep private, and how to avoid burnout.",
+    image:
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&q=80",
+    topic: "Startup",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 13, 2026",
+    readTime: "9 min read",
+    tags: ["Startup", "Indie Hacker", "Build in Public", "Productivity"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Build in Public Without Burnout: Solo Founder Cadence",
+    metaDescription:
+      "Sustainable build-in-public habits for indie founders: weekly update templates, metrics that matter, privacy boundaries, and how to grow an audience without quitting the product.",
+    metaKeywords: [
+      "build in public",
+      "indie hacker burnout",
+      "solo founder content cadence",
+      "build in public schedule",
+      "startup audience building",
+    ],
+  },
+  {
+    id: 20,
+    issueNumber: 54,
+    slug: "laravel-cart-abandonment-recovery",
+    title: "Cart Abandonment Recovery for Laravel Stores: Emails, Holds, and Honest UX",
+    excerpt:
+      "Most carts die from friction, not lack of ads. Recover revenue with timed emails, stock holds, guest checkout fixes, and Laravel jobs you can actually maintain.",
+    preview:
+      "If your funnel leaks between cart and pay, more traffic just wastes ad spend. Fix recovery before you buy more clicks.",
+    content:
+      "Practical Laravel ecommerce cart abandonment recovery: triggers, email sequence, queue jobs, coupon ethics, and UX fixes that raise checkout completion.",
+    image:
+      "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80",
+    topic: "Ecommerce",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 12, 2026",
+    readTime: "10 min read",
+    tags: ["Ecommerce", "Laravel", "Email", "Conversion", "Queues"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Laravel Cart Abandonment Recovery: Emails & UX Checklist",
+    metaDescription:
+      "Recover abandoned carts in Laravel ecommerce: trigger rules, email sequence, queue jobs, stock holds, guest checkout fixes, and ethical discount tactics.",
+    metaKeywords: [
+      "Laravel cart abandonment",
+      "ecommerce recovery emails",
+      "Laravel checkout conversion",
+      "abandoned cart sequence",
+      "Laravel ecommerce UX",
+    ],
+  },
+  {
+    id: 19,
+    issueNumber: 53,
+    slug: "empty-states-that-convert",
+    title: "Empty States That Convert: Turn First-Run Silence into Activation",
+    excerpt:
+      "Blank screens kill activation. Design empty states with one clear next step, sample data options, and copy that teaches without condescension.",
+    preview:
+      "Your onboarding ends and the dashboard is empty. That silence is where trials die — unless the empty state does real work.",
+    content:
+      "UI/UX guide to high-converting empty states: hierarchy, CTAs, sample data, illustrations vs clarity, and patterns for SaaS dashboards and creator tools.",
+    image:
+      "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&q=80",
+    topic: "UI/UX",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 11, 2026",
+    readTime: "8 min read",
+    tags: ["UI/UX", "Onboarding", "SaaS", "Activation", "Design"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Empty States That Convert: SaaS Activation UI Patterns",
+    metaDescription:
+      "Design empty states that drive activation: primary CTA, secondary sample data, helpful copy, and anti-patterns that stall SaaS and tool onboarding.",
+    metaKeywords: [
+      "empty state UX",
+      "SaaS activation empty state",
+      "onboarding UI patterns",
+      "dashboard empty state design",
+      "first run experience",
+    ],
+  },
+  {
+    id: 18,
+    issueNumber: 52,
+    slug: "laravel-api-rate-limiting-guide",
+    title: "Laravel API Rate Limiting Done Right: Buckets, Keys, and Friendly 429s",
+    excerpt:
+      "Throttle abuse without locking out real users. Design rate limiters by route group, API token, and IP — plus clear Retry-After responses clients can handle.",
+    preview:
+      "A global 60/minute cap is not a strategy. Here is how to rate-limit Laravel APIs by identity, route cost, and burst needs.",
+    content:
+      "Laravel rate limiting guide: RateLimiter definitions, token vs IP keys, expensive-route budgets, Redis tips, and humane 429 JSON for mobile and SPA clients.",
+    image:
+      "https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1200&q=80",
+    topic: "APIs",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 10, 2026",
+    readTime: "10 min read",
+    tags: ["APIs", "Laravel", "Security", "Rate Limiting", "Redis"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Laravel API Rate Limiting: Keys, Buckets, and 429 UX",
+    metaDescription:
+      "Implement Laravel API rate limiting by user, token, and route cost. Configure RateLimiter, Redis-backed counters, Retry-After headers, and client-friendly 429 responses.",
+    metaKeywords: [
+      "Laravel rate limiting",
+      "API throttling Laravel",
+      "RateLimiter Laravel",
+      "429 Retry-After",
+      "Laravel API security",
+    ],
+  },
+  {
+    id: 17,
+    issueNumber: 51,
+    slug: "saas-free-trial-conversion-playbook",
+    title: "SaaS Free Trial Conversion Playbook: From Signup to Paid Without Dark Patterns",
+    excerpt:
+      "Trials fail when activation is vague. Map the aha moment, time-box nudges, and price the upgrade around proven value — not countdown panic.",
+    preview:
+      "Card-upfront vs freemium arguments miss the point: if users never reach value, neither model converts.",
+    content:
+      "SaaS trial conversion playbook: activation metric, day-by-day email nudges, in-app checklists, upgrade UX, and ethics that keep refunds low.",
+    image:
+      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&q=80",
+    topic: "SaaS",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 9, 2026",
+    readTime: "10 min read",
+    tags: ["SaaS", "Conversion", "Trials", "Onboarding", "Growth"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "SaaS Free Trial Conversion Playbook (No Dark Patterns)",
+    metaDescription:
+      "Convert SaaS free trials ethically: define activation, run a 7-day nudge plan, design upgrade moments, and measure trial-to-paid without fake urgency.",
+    metaKeywords: [
+      "SaaS free trial conversion",
+      "trial to paid playbook",
+      "SaaS activation metric",
+      "trial onboarding emails",
+      "ethical SaaS growth",
+    ],
+  },
+  {
+    id: 16,
+    issueNumber: 50,
+    slug: "laravel-form-request-api-validation",
+    title: "Laravel Form Requests for APIs: Clean Validation Without Fat Controllers",
+    excerpt:
+      "Move rules, authorize logic, and normalized input into Form Requests so API controllers stay thin — and error JSON stays consistent for every client.",
+    preview:
+      "If your controller starts with 40 lines of Validator::make, you are paying interest on every new endpoint.",
+    content:
+      "Use Laravel Form Requests in APIs: authorize(), rules(), messages(), prepareForValidation(), and consistent 422 JSON for SPAs and mobile apps.",
+    image:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&q=80",
+    topic: "Laravel",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 8, 2026",
+    readTime: "9 min read",
+    tags: ["Laravel", "Validation", "API", "Form Request", "Best Practices"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "Laravel Form Requests for APIs: Validation Best Practices",
+    metaDescription:
+      "Structure Laravel API validation with Form Requests: authorize rules, custom messages, prepareForValidation, and consistent 422 responses for SPA and mobile clients.",
+    metaKeywords: [
+      "Laravel Form Request",
+      "Laravel API validation",
+      "422 JSON Laravel",
+      "prepareForValidation",
+      "thin Laravel controllers",
+    ],
+  },
+  {
+    id: 15,
+    issueNumber: 49,
+    slug: "react-server-components-data-fetching",
+    title: "React Server Components Data Fetching: Patterns That Stay Fast and Clear",
+    excerpt:
+      "Fetch on the server by default, stream wisely, and push client JS only where interactivity needs it. A practical RSC playbook for Next.js App Router teams.",
+    preview:
+      "RSC is not “no JavaScript.” It is a boundary decision. Here is how to fetch data without turning every page into a waterwall of awaits.",
+    content:
+      "React Server Components data-fetching guide for Next.js: server fetch defaults, parallel requests, suspense boundaries, cache options, and when to use client components.",
+    image:
+      "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1200&q=80",
+    topic: "React.js",
+    author: "Rajesh Verma",
+    authorRole: "Founder, PixelNoryx",
+    date: "Dec 7, 2026",
+    readTime: "10 min read",
+    tags: ["React.js", "RSC", "Next.js", "Performance", "App Router"],
+    featured: false,
+    free: true,
+    commentCount: 0,
+    metaTitle: "React Server Components Data Fetching Patterns (Next.js)",
+    metaDescription:
+      "Practical RSC data fetching for Next.js App Router: server-side fetch, parallel loading, Suspense, caching, and clear rules for when client components are required.",
+    metaKeywords: [
+      "React Server Components data fetching",
+      "Next.js RSC patterns",
+      "App Router fetch",
+      "RSC Suspense",
+      "server components Next.js",
+    ],
+  },
+  {
     id: 14,
     issueNumber: 48,
     slug: "laravel-rust-beta-what-php-devs-should-know",
@@ -97,7 +329,7 @@ export const newsletterIssues: NewsletterIssue[] = [
     date: "Dec 6, 2026",
     readTime: "9 min read",
     tags: ["Laravel", "Rust", "Performance", "Inertia", "Backend"],
-    featured: true,
+    featured: false,
     free: true,
     commentCount: 0,
     metaTitle: "Laravel Rust Beta Explained for PHP Developers (Dec 2026)",
@@ -534,7 +766,7 @@ export const socialLinks = [
 export const footerLinks = {
   newsletter: [
     { label: "Archive", href: "/archive" },
-    { label: "Latest Issue", href: "/archive/laravel-rust-beta-what-php-devs-should-know" },
+    { label: "Latest Issue", href: "/archive/react-server-components-data-fetching" },
     { label: "Subscribe", href: "/#subscribe" },
     { label: "About", href: "/about" },
   ],
@@ -555,19 +787,21 @@ export const footerLinks = {
 };
 
 export function getLatestIssue(): NewsletterIssue {
-  return newsletterIssues[0];
+  return applyPublishSchedule(newsletterIssues)[0] ?? newsletterIssues[0]!;
 }
 
 export function getFeaturedIssues(): NewsletterIssue[] {
-  return newsletterIssues.filter((i) => i.featured);
+  return applyPublishSchedule(newsletterIssues).filter((i) => i.featured);
 }
 
 export function getIssueBySlug(slug: string): NewsletterIssue | undefined {
-  return newsletterIssues.find((i) => i.slug === slug);
+  const post = newsletterIssues.find((i) => i.slug === slug);
+  if (!post || !isPostLive(post)) return undefined;
+  return post;
 }
 
 export function getPostsByCategory(topic: NewsletterTopic): NewsletterIssue[] {
-  return newsletterIssues.filter((i) => i.topic === topic);
+  return applyPublishSchedule(newsletterIssues).filter((i) => i.topic === topic);
 }
 
 export function getPostBySlug(slug: string): NewsletterIssue | undefined {

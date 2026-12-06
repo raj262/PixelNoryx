@@ -3,6 +3,219 @@
  * Keeps public pages AdSense-ready even if admin content is short.
  */
 export const articleBodies: Record<string, string> = {
+  "react-server-components-data-fetching": `
+<h2>Start on the server</h2>
+<p>In the App Router, <strong>Server Components fetch by default</strong>. Call your database or <code>fetch()</code> inside an async server component. The HTML (or RSC payload) leaves the server with data already resolved — no empty spinner round-trip for the first paint of static content.</p>
+<pre><code>export default async function ProductPage({ params }) {
+  const product = await getProduct(params.slug);
+  return &lt;ProductView product={product} /&gt;;
+}</code></pre>
+
+<h2>Parallelize independent awaits</h2>
+<p>Sequential awaits create waterfalls. Kick off independent work together:</p>
+<pre><code>const [product, related] = await Promise.all([
+  getProduct(slug),
+  getRelated(slug),
+]);</code></pre>
+<p>Only serialize when one call needs the other’s result.</p>
+
+<h2>Suspense for slow islands</h2>
+<p>Wrap slow sections in <code>&lt;Suspense&gt;</code> with a lightweight fallback so the shell streams first. Readers see structure immediately; expensive widgets fill in. Prefer Suspense boundaries around <em>optional</em> panels, not the primary headline.</p>
+
+<h2>Cache with intention</h2>
+<ul>
+<li>Default <code>fetch</code> caching in Next.js can surprise you — set <code>cache: 'no-store'</code> for per-user dashboards.</li>
+<li>Use <code>revalidate</code> / tags for content that can be stale for minutes.</li>
+<li>Do not cache personalized or auth-bound payloads in a shared Data Cache.</li>
+</ul>
+
+<h2>When you need a Client Component</h2>
+<p>Use <code>"use client"</code> for event handlers, browser APIs, and fine-grained interactivity. Pass <strong>serialized props</strong> from the server parent; do not re-fetch the same list on the client unless the user changes filters.</p>
+
+<h2>Anti-patterns</h2>
+<ul>
+<li>Fetching the same resource in layout and page without dedupe strategy</li>
+<li>Huge client trees that only display server data</li>
+<li>Blocking the entire page on a third-party widget</li>
+</ul>
+<p><strong>Bottom line:</strong> server-fetch the truth, stream the slow bits, and keep client JS for interaction — not for the first read of your database.</p>
+`,
+
+  "laravel-form-request-api-validation": `
+<h2>Why Form Requests belong in APIs</h2>
+<p>API controllers that inline <code>Validator::make</code> grow noisy and inconsistent. <strong>Form Requests</strong> give you one place for authorization, rules, messages, and input normalization — and Laravel’s exception handler already turns failures into 422 JSON.</p>
+
+<h2>Thin controller shape</h2>
+<pre><code>public function store(StoreOrderRequest $request)
+{
+    $order = Order::create($request->validated());
+    return new OrderResource($order);
+}</code></pre>
+
+<h2>authorize() is not optional</h2>
+<p>Return <code>false</code> (403) when the token/user cannot create the resource. Do not rely on “hope the route middleware was enough” for object-level checks.</p>
+
+<h2>rules() and messages()</h2>
+<p>Keep rules readable. Extract shared rule sets for emails, money, and UUIDs. Custom messages should be stable strings your SPA can map — not essays.</p>
+
+<h2>prepareForValidation()</h2>
+<p>Normalize before rules run: trim strings, lowercase emails, cast booleans from <code>"true"</code>/<code>"1"</code>, merge route IDs into the payload. Clean input beats complicated regex.</p>
+
+<h2>Consistent 422 bodies</h2>
+<p>SPA and mobile clients expect <code>message</code> + <code>errors</code> keyed by field. Avoid inventing a second error format in one controller “just this once.”</p>
+
+<h2>Testing</h2>
+<p>Feature-test invalid payloads assert status 422 and error keys. Valid payloads assert side effects. Mock nothing about validation — hit the real Form Request.</p>
+<p><strong>Bottom line:</strong> Form Requests are API hygiene. Controllers orchestrate; requests gatekeep.</p>
+`,
+
+  "saas-free-trial-conversion-playbook": `
+<h2>Pick one activation metric</h2>
+<p>Conversion starts before the paywall. Define <strong>activation</strong>: first project created, first API call, first invite sent. If trial users never hit that event, pricing experiments are theater.</p>
+
+<h2>Day 0–1: Time-to-value</h2>
+<ul>
+<li>Empty state with one primary CTA toward activation</li>
+<li>Optional sample data for explorers who fear blank canvas</li>
+<li>Welcome email with a single next step — not five product tours</li>
+</ul>
+
+<h2>Day 2–4: Nudge, don’t nag</h2>
+<p>If activation is incomplete, send one short email showing how peers succeed. In-app checklist beats a modal gauntlet. Cap frequency; respect mute.</p>
+
+<h2>Day 5–7: Prove value, then ask</h2>
+<p>Surface a win: usage stat, exported report, or “you automated X.” Upgrade CTA should reference that win. Fake countdown timers train users to distrust you.</p>
+
+<h2>Packaging the upgrade</h2>
+<ul>
+<li>Compare plans by outcomes, not feature grids alone</li>
+<li>Keep annual toggle honest (show monthly equivalent)</li>
+<li>Card-upfront trials convert differently than no-card — choose for your ACV, then measure</li>
+</ul>
+
+<h2>Metrics</h2>
+<p>Track signup → activation → trial end → paid → refund. Optimize the first cliff before tweaking pricing page colors.</p>
+<p><strong>Bottom line:</strong> ethical trials convert by delivering an aha, then offering more of that value — not by manufacturing panic.</p>
+`,
+
+  "laravel-api-rate-limiting-guide": `
+<h2>Rate limits are product design</h2>
+<p>A single global throttle punishes power users and barely slows scrapers. Design <strong>buckets</strong> by identity and route cost.</p>
+
+<h2>Named limiters</h2>
+<pre><code>RateLimiter::for('api', function (Request $request) {
+  return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+});
+
+RateLimiter::for('search', function (Request $request) {
+  return Limit::perMinute(20)->by($request->user()?->id ?: $request->ip());
+});</code></pre>
+<p>Attach heavier limits to expensive endpoints (export, AI, search).</p>
+
+<h2>Keys that make sense</h2>
+<ul>
+<li>Authenticated: user id or API token id</li>
+<li>Anonymous: IP + route — knowing proxies can collapse many users</li>
+<li>Multi-tenant: include tenant id to stop one workspace starving others</li>
+</ul>
+
+<h2>Friendly 429s</h2>
+<p>Return JSON with a clear message and honor <code>Retry-After</code>. Document limits in your public API docs so clients back off instead of hammering.</p>
+
+<h2>Redis and production</h2>
+<p>Use Redis for distributed counters across multiple app servers. Verify clock skew is not inventing burst windows. Monitor 429 rates — spikes can mean a bug, not an attack.</p>
+
+<h2>What rate limits do not fix</h2>
+<p>They are not auth, not WAF, and not a substitute for query performance. Pair with sane CORS, auth, and payload size limits.</p>
+<p><strong>Bottom line:</strong> throttle by who and how expensive — then tell clients how to recover.</p>
+`,
+
+  "empty-states-that-convert": `
+<h2>Empty is a moment of teaching</h2>
+<p>First-run dashboards that say “Nothing here yet” waste the highest-motivation minute of a trial. A good empty state answers: <strong>what is this place</strong> and <strong>what do I click next</strong>.</p>
+
+<h2>Hierarchy</h2>
+<ol>
+<li>Short headline in plain language</li>
+<li>One sentence of context</li>
+<li>Primary CTA (create, connect, import)</li>
+<li>Secondary path (sample data / watch 60s demo)</li>
+</ol>
+
+<h2>Copy that respects adults</h2>
+<p>Skip “Oopsie! Your workspace is lonely.” Be specific: “Create a project to generate your first API key.” Match the activation metric from your trial playbook.</p>
+
+<h2>Visuals</h2>
+<p>Illustration is optional. Clarity is not. If art crowds the CTA, delete the art. Prefer UI that looks like the filled state with ghost rows over abstract blobs.</p>
+
+<h2>Anti-patterns</h2>
+<ul>
+<li>Five equal buttons with no primary</li>
+<li>Dead ends with only “Contact support”</li>
+<li>Empty states that never update after the user completes the action (stale cache)</li>
+</ul>
+<p><strong>Bottom line:</strong> empty states are onboarding UI. Design them like a conversion surface, not a shrug.</p>
+`,
+
+  "laravel-cart-abandonment-recovery": `
+<h2>Fix the leak before the drip</h2>
+<p>Recovery emails cannot save a checkout that forces account creation mid-pay or hides shipping until the end. Audit friction first; then automate recovery.</p>
+
+<h2>Trigger rules</h2>
+<ul>
+<li>Cart has ≥1 item and email known (account or guest capture)</li>
+<li>No successful order for that cart within N hours</li>
+<li>Suppress if user completed purchase or opted out</li>
+</ul>
+
+<h2>Sequence (keep it short)</h2>
+<ol>
+<li><strong>+1h</strong> — Reminder with cart contents and deep link</li>
+<li><strong>+24h</strong> — Address objection (shipping, size, trust)</li>
+<li><strong>+72h</strong> — Optional modest incentive if margins allow — never train perpetual coupon waiting</li>
+</ol>
+
+<h2>Laravel implementation sketch</h2>
+<p>Dispatch a delayed job when cart updates; cancel/replace on checkout success. Store idempotency keys so retries do not triple-email. Use queues you already trust from production.</p>
+
+<h2>UX companions</h2>
+<ul>
+<li>Guest checkout</li>
+<li>Transparent shipping estimator early</li>
+<li>Stock holds with honest expiry copy</li>
+</ul>
+<p><strong>Bottom line:</strong> recovery is a product loop — jobs + honest UX — not a spam cannon.</p>
+`,
+
+  "build-in-public-without-burnout": `
+<h2>Public building is a channel, not the company</h2>
+<p>Audience growth helps distribution. It is not a substitute for talking to customers or shipping. Treat posts as a <strong>weekly byproduct</strong> of real work.</p>
+
+<h2>A sustainable cadence</h2>
+<ul>
+<li><strong>1 weekly update</strong> — what shipped, what you learned, one metric</li>
+<li><strong>1 deeper monthly piece</strong> — tutorial or teardown</li>
+<li>Skip days without guilt; consistency beats streak cosplay</li>
+</ul>
+
+<h2>Share / don’t share</h2>
+<p><strong>Share:</strong> demos, architecture decisions, revenue ranges you are comfortable with, failed experiments.<br/>
+<strong>Keep private:</strong> unpublished vulnerabilities, customer PII, runway panic that becomes performance.</p>
+
+<h2>Metrics that keep you honest</h2>
+<p>Prefer activation, retention, MRR, and support load over vanity impressions. If content hours exceed build hours for two weeks, cut content first.</p>
+
+<h2>Templates</h2>
+<pre><code>This week I shipped: …
+Proof: …
+Next experiment: …
+Ask: …</code></pre>
+
+<h2>Boundaries</h2>
+<p>Batch creation. Mute metrics after 6pm. Remember the product has to work when the feed is quiet.</p>
+<p><strong>Bottom line:</strong> build in public on a schedule that leaves enough energy to build.</p>
+`,
+
   "laravel-rust-beta-what-php-devs-should-know": `
 <h2>What shipped</h2>
 <p>In early December 2026, Laravel announced the first <strong>beta of Laravel Rust</strong> — Laravel’s conventions reimagined on Rust (built on <strong>Axum</strong> and <strong>Tokio</strong>). The pitch is familiar productivity: routing, middleware, validation, sessions, auth, an ORM/query builder, migrations, queues, mail/notifications, testing helpers, and <strong>Inertia</strong> for React, Vue, and Svelte — compiling down to a single binary.</p>

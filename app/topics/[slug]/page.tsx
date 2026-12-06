@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PostCard from "@/components/magazine/PostCard";
-import { newsletterIssues } from "@/lib/data";
+import { newsletterIssues, newsletterTopics } from "@/lib/data";
 import { enrichPostContent } from "@/lib/article-bodies";
 import { fetchSeo } from "@/lib/cms";
+import { applyPublishSchedule } from "@/lib/publish-schedule";
 import { buildSiteMetadata, getPublicSiteUrl } from "@/lib/seo";
 import {
   allTopicSlugs,
@@ -13,7 +14,6 @@ import {
   topicHref,
   topicToSlug,
 } from "@/lib/topics";
-import { newsletterTopics } from "@/lib/data";
 
 export const revalidate = 3600;
 
@@ -31,7 +31,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!topic) return { title: "Topic not found" };
 
   const seo = await fetchSeo();
-  const count = newsletterIssues.filter((p) => p.topic === topic).length;
+  const count = applyPublishSchedule(newsletterIssues).filter(
+    (p) => p.topic === topic
+  ).length;
 
   return buildSiteMetadata(seo, {
     title: `${topic} articles | PixelNoryx`,
@@ -45,9 +47,9 @@ export default async function TopicPage({ params }: PageProps) {
   const topic = slugToTopic(slug);
   if (!topic) notFound();
 
-  const posts = newsletterIssues
-    .filter((p) => p.topic === topic)
-    .map((p) => enrichPostContent({ ...p }));
+  const posts = applyPublishSchedule(
+    newsletterIssues.map((p) => enrichPostContent({ ...p }))
+  ).filter((p) => p.topic === topic);
 
   const siteUrl = getPublicSiteUrl();
   const jsonLd = {

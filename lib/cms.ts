@@ -17,6 +17,7 @@ import {
 } from "@/lib/data";
 import type { NewsletterIssue } from "@/lib/types";
 import { enrichPostContent } from "@/lib/article-bodies";
+import { applyPublishSchedule, isPostLive } from "@/lib/publish-schedule";
 
 import { apiUrl } from "@/lib/api-config";
 import { normalizeMediaUrl } from "@/lib/media";
@@ -89,8 +90,10 @@ export function mergeLocalPosts(apiPosts: NewsletterIssue[]): NewsletterIssue[] 
     }
   }
 
-  return Array.from(bySlug.values()).sort(
-    (a, b) => (b.issueNumber ?? 0) - (a.issueNumber ?? 0)
+  return applyPublishSchedule(
+    Array.from(bySlug.values()).sort(
+      (a, b) => (b.issueNumber ?? 0) - (a.issueNumber ?? 0)
+    )
   );
 }
 
@@ -201,9 +204,13 @@ export async function getBootstrap(): Promise<SiteBootstrap> {
 
 export async function getPostBySlug(slug: string): Promise<NewsletterIssue | null> {
   const raw = await apiGet<NewsletterIssue>(`/posts/${slug}`);
-  if (raw) return mapPost(raw);
+  if (raw) {
+    const mapped = mapPost(raw);
+    return isPostLive(mapped) ? mapped : null;
+  }
   const fallback = fallbackGetIssueBySlug(slug);
-  return fallback ? enrichPostContent({ ...fallback }) : null;
+  if (!fallback || !isPostLive(fallback)) return null;
+  return enrichPostContent({ ...fallback });
 }
 
 export async function getAllPostSlugs(): Promise<string[]> {
