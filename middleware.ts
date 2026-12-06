@@ -4,6 +4,17 @@ import { jwtVerify } from "jose";
 
 const COOKIE = "pn_admin_session";
 
+const TOPIC_SLUGS: Record<string, string> = {
+  "react.js": "reactjs",
+  laravel: "laravel",
+  "ui/ux": "ui-ux",
+  ecommerce: "ecommerce",
+  apis: "apis",
+  saas: "saas",
+  startup: "startup",
+  frontend: "frontend",
+};
+
 function secretKey() {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (!secret) return null;
@@ -16,13 +27,30 @@ function withAdminHeader(res: NextResponse) {
 }
 
 export async function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, searchParams } = req.nextUrl;
+
+  // Consolidate old ?topic= URLs to clean /topics/* paths (no leftover query).
+  if (pathname === "/archive" && searchParams.has("topic")) {
+    const raw = (searchParams.get("topic") || "").trim().toLowerCase();
+    const slug =
+      TOPIC_SLUGS[raw] ||
+      raw
+        .replace(/\./g, "")
+        .replace(/\//g, "-")
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9-]/g, "");
+    if (slug) {
+      const url = req.nextUrl.clone();
+      url.pathname = `/topics/${slug}`;
+      url.search = "";
+      return NextResponse.redirect(url, 308);
+    }
+  }
 
   if (!pathname.startsWith("/admin")) {
     return NextResponse.next();
   }
 
-  // Allow login page without session
   if (pathname === "/admin/login") {
     return withAdminHeader(NextResponse.next());
   }
@@ -60,5 +88,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/archive"],
 };
