@@ -135,7 +135,13 @@ export function buildFallbackBootstrap(): SiteBootstrap {
     categories: fallbackTopics.map((name) => ({
       name,
       slug: name.toLowerCase().replace(/\./g, ""),
-      href: `/archive?topic=${encodeURIComponent(name)}`,
+      href: `/topics/${name
+        .trim()
+        .toLowerCase()
+        .replace(/\./g, "")
+        .replace(/\//g, "-")
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9-]/g, "")}`,
     })),
     topics: [...fallbackTopics],
     posts: mergeLocalPosts(fallbackPosts.map((post) => enrichPostContent({ ...post }))),

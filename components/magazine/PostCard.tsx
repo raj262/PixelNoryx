@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { NewsletterIssue } from "@/lib/types";
 import { normalizeMediaUrl } from "@/lib/media";
+import { topicHref } from "@/lib/topics";
 import PostMeta from "./PostMeta";
 import { getTopicColor } from "@/lib/topic-colors";
 
@@ -89,7 +90,7 @@ export default function PostCard({
         </Link>
         <div className="min-w-0 flex-1">
           <Link
-            href={`/archive?topic=${encodeURIComponent(post.topic)}`}
+            href={topicHref(post.topic)}
             className={`category-badge ${getTopicColor(post.topic)}`}
           >
             {post.topic}
@@ -147,7 +148,7 @@ export default function PostCard({
           </Link>
           <div className="flex min-w-0 flex-1 flex-col justify-center p-4 sm:p-5">
             <Link
-              href={`/archive?topic=${encodeURIComponent(post.topic)}`}
+              href={topicHref(post.topic)}
               className={`category-badge ${getTopicColor(post.topic)}`}
             >
               {post.topic}

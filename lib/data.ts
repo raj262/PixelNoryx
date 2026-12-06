@@ -44,8 +44,15 @@ export const newsletterTopics: NewsletterTopic[] = [
 
 export const categoryNav = newsletterTopics.map((topic) => ({
   label: topic,
-  href: `/archive?topic=${encodeURIComponent(topic)}`,
+  href: `/topics/${topic
+    .trim()
+    .toLowerCase()
+    .replace(/\./g, "")
+    .replace(/\//g, "-")
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")}`,
 }));
+
 
 export const subscribeBenefits = [
   {
@@ -532,11 +539,12 @@ export const footerLinks = {
     { label: "About", href: "/about" },
   ],
   topics: [
-    { label: "React.js", href: "/archive?topic=React.js" },
-    { label: "Laravel", href: "/archive?topic=Laravel" },
-    { label: "SaaS", href: "/archive?topic=SaaS" },
-    { label: "UI/UX", href: "/archive?topic=UI/UX" },
+    { label: "React.js", href: "/topics/reactjs" },
+    { label: "Laravel", href: "/topics/laravel" },
+    { label: "SaaS", href: "/topics/saas" },
+    { label: "UI/UX", href: "/topics/ui-ux" },
   ],
+
   legal: [
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Disclaimer", href: "/disclaimer" },

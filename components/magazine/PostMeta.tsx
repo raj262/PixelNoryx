@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { NewsletterIssue } from "@/lib/types";
 import { getTopicColor } from "@/lib/topic-colors";
+import { topicHref } from "@/lib/topics";
 
 interface PostMetaProps {
   post: NewsletterIssue;
@@ -18,7 +19,7 @@ export default function PostMeta({ post, showTopic = true, light = false }: Post
       {showTopic && (
         <>
           <Link
-            href={`/archive?topic=${encodeURIComponent(post.topic)}`}
+            href={topicHref(post.topic)}
             className={`category-badge ${getTopicColor(post.topic)} hover:underline`}
           >
             {post.topic}

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getBootstrap, getPostBySlug, fetchSeo } from "@/lib/cms";
 import SharePostButton from "@/components/magazine/SharePostButton";
 import { buildPostMetadata, getPublicSiteUrl, resolveSeo } from "@/lib/seo";
+import { topicHref } from "@/lib/topics";
 
 import PostCard from "@/components/magazine/PostCard";
 import Sidebar from "@/components/magazine/Sidebar";
@@ -12,14 +13,16 @@ import PostMeta from "@/components/magazine/PostMeta";
 import { getTopicColor } from "@/lib/topic-colors";
 import PostComments from "@/components/comments/PostComments";
 import SubscribeForm from "@/components/newsletter/SubscribeForm";
+import { newsletterIssues } from "@/lib/data";
+
+export const revalidate = 3600;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
-  const { posts } = await getBootstrap();
-  return posts.map((issue) => ({ slug: issue.slug }));
+  return newsletterIssues.map((issue) => ({ slug: issue.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -71,6 +74,7 @@ export default async function IssuePage({ params }: PageProps) {
     description: issue.metaDescription || issue.excerpt,
     image: [issue.image],
     datePublished: issue.date,
+    dateModified: issue.date,
     author: {
       "@type": "Person",
       name: issue.author,
@@ -84,11 +88,31 @@ export default async function IssuePage({ params }: PageProps) {
     keywords: (issue.metaKeywords?.length ? issue.metaKeywords : issue.tags).join(", "),
   };
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+      { "@type": "ListItem", position: 2, name: "Archive", item: `${siteUrl}/archive` },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: issue.topic,
+        item: `${siteUrl}${topicHref(issue.topic)}`,
+      },
+      { "@type": "ListItem", position: 4, name: issue.title, item: postUrl },
+    ],
+  };
+
   return (
     <div className="py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
       />
       <div className="magazine-container">
         <div className="flex flex-col gap-10 lg:flex-row">
@@ -107,7 +131,7 @@ export default async function IssuePage({ params }: PageProps) {
             )}
 
             <Link
-              href={`/archive?topic=${encodeURIComponent(issue.topic)}`}
+              href={topicHref(issue.topic)}
               className={`category-badge mt-4 block ${getTopicColor(issue.topic)}`}
             >
               {issue.topic}

@@ -37,6 +37,55 @@ const nextConfig: NextConfig = {
     return [
       { source: "/blog", destination: "/archive", permanent: true },
       { source: "/blog/:slug", destination: "/archive/:slug", permanent: true },
+      // Old query topic URLs → clean topic paths (helps GSC consolidate)
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "React.js" }],
+        destination: "/topics/reactjs",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "Laravel" }],
+        destination: "/topics/laravel",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "UI/UX" }],
+        destination: "/topics/ui-ux",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "Ecommerce" }],
+        destination: "/topics/ecommerce",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "APIs" }],
+        destination: "/topics/apis",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "SaaS" }],
+        destination: "/topics/saas",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "Startup" }],
+        destination: "/topics/startup",
+        permanent: true,
+      },
+      {
+        source: "/archive",
+        has: [{ type: "query", key: "topic", value: "Frontend" }],
+        destination: "/topics/frontend",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {

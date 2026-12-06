@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { newsletterIssues, newsletterTopics } from "@/lib/data";
+import { topicHref } from "@/lib/topics";
 
 const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.pixelnoryx.com"
@@ -65,11 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  // Clean topic paths — query URLs (?topic=) inflate GSC "not indexed" counts.
   const topicPages: MetadataRoute.Sitemap = newsletterTopics.map((topic) => ({
-    url: `${SITE_URL}/archive?topic=${encodeURIComponent(topic)}`,
+    url: `${SITE_URL}${topicHref(topic)}`,
     lastModified: now,
     changeFrequency: "weekly",
-    priority: 0.6,
+    priority: 0.7,
   }));
 
   const slugs = new Set(newsletterIssues.map((p) => p.slug));
