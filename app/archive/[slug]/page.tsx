@@ -2,11 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBootstrap, getPostBySlug, fetchSeo } from "@/lib/cms";
 import SharePostButton from "@/components/magazine/SharePostButton";
-import { buildPostMetadata, getPublicSiteUrl, resolveSeo } from "@/lib/seo";
+import { buildPostMetadata, getPublicSiteUrl } from "@/lib/seo";
 import { topicHref } from "@/lib/topics";
-
 import PostCard from "@/components/magazine/PostCard";
 import Sidebar from "@/components/magazine/Sidebar";
 import PostMeta from "@/components/magazine/PostMeta";
@@ -14,6 +12,8 @@ import { getTopicColor } from "@/lib/topic-colors";
 import PostComments from "@/components/comments/PostComments";
 import SubscribeForm from "@/components/newsletter/SubscribeForm";
 import { newsletterIssues } from "@/lib/data";
+import { enrichPostContent } from "@/lib/article-bodies";
+import { applyPublishSchedule, isPostLive } from "@/lib/publish-schedule";
 
 export const revalidate = 3600;
 
@@ -21,30 +21,37 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+function getLocalLivePost(slug: string) {
+  const post = newsletterIssues.find((p) => p.slug === slug);
+  if (!post || !isPostLive(post)) return null;
+  return enrichPostContent({ ...post });
+}
+
 export async function generateStaticParams() {
-  return newsletterIssues.map((issue) => ({ slug: issue.slug }));
+  return applyPublishSchedule(newsletterIssues).map((issue) => ({
+    slug: issue.slug,
+  }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [seo, issue] = await Promise.all([fetchSeo(), getPostBySlug(slug)]);
-
+  const issue = getLocalLivePost(slug);
   if (!issue) return { title: "Not Found" };
 
-  const siteUrl = resolveSeo(seo).siteUrl || getPublicSiteUrl();
+  const siteUrl = getPublicSiteUrl();
   const title = issue.metaTitle?.trim() || issue.title;
   const description = issue.metaDescription?.trim() || issue.excerpt;
   const keywords =
     issue.metaKeywords?.length ? issue.metaKeywords : issue.tags ?? [];
 
   return buildPostMetadata(
-    seo,
+    null,
     {
       title,
       description,
       keywords,
       canonical: `${siteUrl}/archive/${slug}`,
-      robots: seo?.robots ?? "index, follow",
+      robots: "index, follow",
       openGraph: {
         title,
         description,
@@ -59,13 +66,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function IssuePage({ params }: PageProps) {
   const { slug } = await params;
-  const { posts } = await getBootstrap();
-  const issue = await getPostBySlug(slug);
+  const issue = getLocalLivePost(slug);
   if (!issue) notFound();
 
-  const related = posts.filter((i) => i.slug !== slug).slice(0, 2);
-  const seo = await fetchSeo();
-  const siteUrl = resolveSeo(seo).siteUrl || getPublicSiteUrl();
+  const related = applyPublishSchedule(newsletterIssues)
+    .filter((i) => i.slug !== slug)
+    .slice(0, 2)
+    .map((p) => enrichPostContent({ ...p }));
+
+  const siteUrl = getPublicSiteUrl();
   const postUrl = `${siteUrl}/archive/${slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -82,10 +91,12 @@ export default async function IssuePage({ params }: PageProps) {
     publisher: {
       "@type": "Organization",
       name: "PixelNoryx",
-      url: siteUrl.replace(/\/$/, ""),
+      url: siteUrl,
     },
     mainEntityOfPage: postUrl,
-    keywords: (issue.metaKeywords?.length ? issue.metaKeywords : issue.tags).join(", "),
+    keywords: (issue.metaKeywords?.length ? issue.metaKeywords : issue.tags).join(
+      ", "
+    ),
   };
 
   const breadcrumbLd = {

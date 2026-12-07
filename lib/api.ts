@@ -4,9 +4,18 @@ import type { PostSeoPayload, SeoPayload } from "@/lib/seo-types";
 
 const defaultRevalidate = 60;
 
-const FETCH_TIMEOUT_MS = 4000;
+const FETCH_TIMEOUT_MS = 900;
+
+function isRemoteCmsEnabled() {
+  if (process.env.USE_REMOTE_CMS === "true") return true;
+  if (process.env.USE_REMOTE_CMS === "false") return false;
+  const url = process.env.NEXT_PUBLIC_API_URL ?? "";
+  if (!url || url.includes("admin.rajeshcodes.in")) return false;
+  return true;
+}
 
 async function apiGet<T>(path: string): Promise<T | null> {
+  if (!isRemoteCmsEnabled()) return null;
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -71,8 +80,12 @@ async function fetchSeoFromNeon(): Promise<SeoPayload | null> {
 }
 
 export async function fetchSeo(): Promise<SeoPayload | null> {
-  const fromNeon = await fetchSeoFromNeon();
-  if (fromNeon) return fromNeon;
+  // Skip Neon by default — cold starts were adding multi-second TTFB on every page.
+  // resolveSeo(null) already uses https://www.pixelnoryx.com + verification IDs.
+  if (process.env.SEO_FROM_NEON === "true") {
+    const fromNeon = await fetchSeoFromNeon();
+    if (fromNeon) return fromNeon;
+  }
   return apiGet<SeoPayload>("/seo");
 }
 

@@ -23,9 +23,20 @@ import { apiUrl } from "@/lib/api-config";
 import { normalizeMediaUrl } from "@/lib/media";
 
 const REVALIDATE = 60;
-const TIMEOUT_MS = 8000;
+/** Keep short — dead Hostinger API was adding ~8s to every page. */
+const TIMEOUT_MS = 900;
+
+function isRemoteCmsEnabled() {
+  if (process.env.USE_REMOTE_CMS === "true") return true;
+  if (process.env.USE_REMOTE_CMS === "false") return false;
+  const url = process.env.NEXT_PUBLIC_API_URL ?? "";
+  // Default off for the expired admin.rajeshcodes.in host.
+  if (!url || url.includes("admin.rajeshcodes.in")) return false;
+  return true;
+}
 
 async function apiGet<T>(path: string): Promise<T | null> {
+  if (!isRemoteCmsEnabled()) return null;
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -203,14 +214,18 @@ export async function getBootstrap(): Promise<SiteBootstrap> {
 }
 
 export async function getPostBySlug(slug: string): Promise<NewsletterIssue | null> {
+  // Local-first: avoid waiting on dead API / cold Neon for every article view.
+  const fallback = fallbackGetIssueBySlug(slug);
+  if (fallback && isPostLive(fallback)) {
+    return enrichPostContent({ ...fallback });
+  }
+
   const raw = await apiGet<NewsletterIssue>(`/posts/${slug}`);
   if (raw) {
     const mapped = mapPost(raw);
     return isPostLive(mapped) ? mapped : null;
   }
-  const fallback = fallbackGetIssueBySlug(slug);
-  if (!fallback || !isPostLive(fallback)) return null;
-  return enrichPostContent({ ...fallback });
+  return null;
 }
 
 export async function getAllPostSlugs(): Promise<string[]> {
